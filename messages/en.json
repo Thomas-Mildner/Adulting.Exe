@@ -32,9 +32,14 @@
     "system": "System",
     "language": "Language",
     "theme": {
+      "title": "Appearance",
+      "description": "Select your preferred color theme for the interface.",
       "light": "Light",
+      "lightDesc": "Clean and bright appearance",
       "dark": "Dark",
-      "system": "System"
+      "darkDesc": "Easy on the eyes in low light",
+      "system": "System",
+      "systemDesc": "Syncs with your device preferences"
     },
     "notifications": {
       "title": "Notifications",
@@ -102,6 +107,27 @@
         "red": "Red (Hazardous)",
         "brown": "Brown (Bio)",
         "black": "Black"
+      }
+    },
+    "householdMembers": {
+      "title": "Household Members",
+      "description": "Manage people in your home for documents and illness tracking.",
+      "add": "Add Member",
+      "edit": "Edit Member",
+      "name": "Name",
+      "namePlaceholder": "e.g. Alex",
+      "relation": "Role / Relation",
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "deleteConfirm": "Are you sure you want to delete this member? Associated documents and records will also be removed.",
+      "empty": "No household members added yet.",
+      "documentCount": "{count, plural, =0 {No documents} =1 {1 document} other {# documents}}",
+      "relations": {
+        "Self": "Self",
+        "Spouse": "Spouse / Partner",
+        "Child": "Child",
+        "Other": "Other"
       }
     },
     "modulesTab": "Modules",
@@ -489,8 +515,9 @@
       "General": "General"
     },
     "create": {
-      "title": "New Markdown Document",
-      "description": "Knowledge is power — and well documented is half repaired.",
+      "title": "New Document",
+      "description": "Create a Markdown guide or upload a PDF.",
+      "success": "Guide created.",
       "save": "Save",
       "saving": "Saving...",
       "cancel": "Cancel"
@@ -500,6 +527,9 @@
       "titlePlaceholder": "e.g. How to bleed radiators...",
       "category": "Category",
       "type": "Type",
+      "pdfFile": "PDF file",
+      "choosePdf": "Choose PDF",
+      "noFileChosen": "No file selected",
       "description": "Description",
       "descriptionPlaceholder": "Short description of the document...",
       "content": "Content (Markdown)",
@@ -508,7 +538,33 @@
     "card": {
       "updated": "Updated",
       "download": "Download",
-      "noPdf": "PDF preview not available. But at least you know it exists."
+      "noPdf": "No file has been uploaded for this PDF entry yet."
+    },
+    "preview": {
+      "uploadPdf": "Upload PDF",
+      "uploading": "Uploading...",
+      "uploadSuccess": "PDF saved.",
+      "uploadError": "Could not upload PDF. Maximum file size is 10 MB."
+    },
+    "edit": {
+      "button": "Edit",
+      "title": "Edit Document",
+      "description": "Update the document details and content.",
+      "pdfFile": "Replace PDF file",
+      "pdfRetained": "The existing PDF file will be kept.",
+      "save": "Save Changes",
+      "saving": "Saving...",
+      "success": "Document saved.",
+      "error": "Could not save document."
+    },
+    "delete": {
+      "button": "Delete",
+      "title": "Delete document?",
+      "description": "“{title}” will be permanently deleted. This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete Document",
+      "success": "Document deleted.",
+      "error": "Could not delete document."
     },
     "empty": "No documents found. The knowledge gods have abandoned you."
   },
@@ -720,7 +776,10 @@
       "manual": "Manual",
       "empty": "No pickups found. Time to fill the calendar!",
       "today": "Today",
-      "delete": "Delete"
+      "delete": "Delete",
+      "all": "All",
+      "upcoming": "Upcoming",
+      "past": "Past"
     },
     "add": {
       "title": "Plan New Pickup",

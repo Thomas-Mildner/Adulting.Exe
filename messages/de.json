@@ -29,12 +29,18 @@
     "subtitle": "Konfiguriere deine digitale Festung",
     "general": "Allgemein",
     "household": "Haushalt",
+    "importTab": "Import",
     "system": "System",
     "language": "Sprache",
     "theme": {
+      "title": "Erscheinungsbild",
+      "description": "Wähle dein bevorzugtes Farbschema für die Benutzeroberfläche.",
       "light": "Hell",
+      "lightDesc": "Helle, klare Ansicht für den Tag",
       "dark": "Dunkel",
-      "system": "System"
+      "darkDesc": "Angenehm für die Augen bei wenig Licht",
+      "system": "System",
+      "systemDesc": "Passt sich deinen Geräteeinstellungen an"
     },
     "notifications": {
       "title": "Benachrichtigungen",
@@ -102,6 +108,27 @@
         "red": "Rot (Gefahrgut)",
         "brown": "Braun (Bio)",
         "black": "Schwarz"
+      }
+    },
+    "householdMembers": {
+      "title": "Haushaltsmitglieder",
+      "description": "Verwalte Personen in deinem Haushalt für Dokumente und Krankheiten.",
+      "add": "Mitglied hinzufügen",
+      "edit": "Mitglied bearbeiten",
+      "name": "Name",
+      "namePlaceholder": "z.B. Alex",
+      "relation": "Rolle / Beziehung",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "delete": "Löschen",
+      "deleteConfirm": "Möchtest du dieses Mitglied wirklich löschen? Zugehörige Dokumente und Einträge werden ebenfalls entfernt.",
+      "empty": "Noch keine Mitglieder angelegt.",
+      "documentCount": "{count, plural, =0 {Keine Dokumente} =1 {1 Dokument} other {# Dokumente}}",
+      "relations": {
+        "Self": "Ich",
+        "Spouse": "Partner/in",
+        "Child": "Kind",
+        "Other": "Sonstige"
       }
     },
     "modulesTab": "Module",
@@ -235,6 +262,13 @@
     "addReading": "Neuer Zählerstand",
     "addDialogTitle": "Neuen Zählerstand erfassen",
     "addDialogDesc": "Zeit für deinen monatlichen Termin mit den Zählerständen.",
+    "importCsv": "CSV importieren",
+    "importCsvTitle": "Ressourcen importieren",
+    "importDescription": "Importiere Monatswerte für Strom, Wasser und Heizung. Monat und mindestens eine Messwert- oder Kostenspalte sind erforderlich; leere Felder lassen vorhandene Werte unverändert.",
+    "downloadTemplate": "Vorlage laden",
+    "importing": "Importiert...",
+    "importSuccess": "{count} Monatswerte importiert.",
+    "importError": "CSV konnte nicht importiert werden. Prüfe Spalten, Monatsangaben und Zahlenwerte.",
     "saving": "Speichert...",
     "save": "Speichern",
     "cancel": "Abbrechen",
@@ -489,8 +523,9 @@
       "General": "Allgemein"
     },
     "create": {
-      "title": "Neues Markdown-Dokument",
-      "description": "Wissen ist Macht — und gut dokumentiert ist halb repariert.",
+      "title": "Neues Dokument",
+      "description": "Erstelle eine Markdown-Anleitung oder lade ein PDF hoch.",
+      "success": "Anleitung wurde angelegt.",
       "save": "Speichern",
       "saving": "Speichert...",
       "cancel": "Abbrechen"
@@ -500,6 +535,9 @@
       "titlePlaceholder": "z.B. Heizung entlüften Anleitung...",
       "category": "Kategorie",
       "type": "Typ",
+      "pdfFile": "PDF-Datei",
+      "choosePdf": "PDF auswählen",
+      "noFileChosen": "Keine Datei ausgewählt",
       "description": "Beschreibung",
       "descriptionPlaceholder": "Kurze Beschreibung des Dokuments...",
       "content": "Inhalt (Markdown)",
@@ -508,7 +546,33 @@
     "card": {
       "updated": "Aktualisiert",
       "download": "Herunterladen",
-      "noPdf": "PDF-Vorschau nicht verfügbar. Aber immerhin weißt du, dass es existiert."
+      "noPdf": "Für diesen PDF-Eintrag wurde noch keine Datei hochgeladen."
+    },
+    "preview": {
+      "uploadPdf": "PDF hochladen",
+      "uploading": "Lädt hoch...",
+      "uploadSuccess": "PDF gespeichert.",
+      "uploadError": "PDF konnte nicht hochgeladen werden. Maximal 10 MB."
+    },
+    "edit": {
+      "button": "Bearbeiten",
+      "title": "Dokument bearbeiten",
+      "description": "Passe die Angaben und den Inhalt des Dokuments an.",
+      "pdfFile": "PDF-Datei ersetzen",
+      "pdfRetained": "Die vorhandene PDF-Datei bleibt erhalten.",
+      "save": "Änderungen speichern",
+      "saving": "Speichert...",
+      "success": "Dokument gespeichert.",
+      "error": "Dokument konnte nicht gespeichert werden."
+    },
+    "delete": {
+      "button": "Löschen",
+      "title": "Dokument löschen?",
+      "description": "„{title}“ wird dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
+      "cancel": "Abbrechen",
+      "confirm": "Dokument löschen",
+      "success": "Dokument gelöscht.",
+      "error": "Dokument konnte nicht gelöscht werden."
     },
     "empty": "Keine Dokumente gefunden. Die Wissensgötter haben dich verlassen."
   },
@@ -720,7 +784,10 @@
       "manual": "Manuell",
       "empty": "Keine Termine gefunden. Zeit, den Kalender zu füllen!",
       "today": "Heute",
-      "delete": "Löschen"
+      "delete": "Löschen",
+      "all": "Alle",
+      "upcoming": "Anstehend",
+      "past": "Vergangen"
     },
     "add": {
       "title": "Neuen Termin planen",
