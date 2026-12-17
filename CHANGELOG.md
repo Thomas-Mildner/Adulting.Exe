@@ -1,3 +1,11 @@
+# [1.12.0-rc.2](https://github.com/Thomas-Mildner/Adulting.Exe/compare/v1.12.0-rc.1...v1.12.0-rc.2) (2026-12-17)
+
+
+### Features
+
+* add release notes dialog and whats-new notification system ([5e0de8f](https://github.com/Thomas-Mildner/Adulting.Exe/commit/5e0de8f8fd31fbb5a1ec16f35037cee65a385926))
+* **settings:** add visual theme and appearance selector ([35795ce](https://github.com/Thomas-Mildner/Adulting.Exe/commit/35795ce2d9940b27b33ffb0a1563c2f83e2fe522))
+
 # [1.12.0-rc.1](https://github.com/Thomas-Mildner/Adulting.Exe/compare/v1.11.0...v1.12.0-rc.1) (2026-11-04)
 
 
