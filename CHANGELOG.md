@@ -1,3 +1,11 @@
+# [1.12.0-rc.4](https://github.com/Thomas-Mildner/Adulting.Exe/compare/v1.12.0-rc.3...v1.12.0-rc.4) (2027-01-01)
+
+
+### Features
+
+* add external API settings and token management ([90cfcf2](https://github.com/Thomas-Mildner/Adulting.Exe/commit/90cfcf2fdcca2d3fcd4a6055c24e1abe35947424))
+* enhance billing date formatting and update month parsing logic ([36e10a3](https://github.com/Thomas-Mildner/Adulting.Exe/commit/36e10a3dbaca2be588c9641e6977f71b546a2a00))
+
 # [1.12.0-rc.3](https://github.com/Thomas-Mildner/Adulting.Exe/compare/v1.12.0-rc.2...v1.12.0-rc.3) (2027-01-01)
 
 
