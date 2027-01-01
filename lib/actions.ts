@@ -5,6 +5,9 @@ import { join } from "path"
 
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
+import { z } from "zod"
+import { generateApiToken } from "@/lib/external-api"
+import { parseMonthLabel } from "@/lib/months"
 import type {
   Appliance,
   ServiceProvider,
@@ -13,6 +16,7 @@ import type {
   MaintenanceTask,
   LentItem,
   MeterReading,
+  ApiToken,
   WishlistProject,
   WasteType,
   WastePickup,
@@ -402,9 +406,8 @@ export async function deleteLentItem(id: string) {
 
 // ─── Meter Readings ─────────────────────────────────────────────────────
 
-export async function getMeterReadings(): Promise<MeterReading[]> {
-  const rows = await prisma.meterReading.findMany({ orderBy: { createdAt: "asc" } })
-  return rows.map((r: PrismaMeterReading) => ({
+function toMeterReading(r: PrismaMeterReading): MeterReading {
+  return {
     month: r.month,
     power: r.power,
     water: r.water,
@@ -412,12 +415,32 @@ export async function getMeterReadings(): Promise<MeterReading[]> {
     powerCost: r.powerCost,
     waterCost: r.waterCost,
     heatingCost: r.heatingCost,
-  }))
+  }
+}
+
+// Maps month labels to the label of an existing row for the same month, so
+// "Jan 2026" and "Jan. 2026" never end up as two rows.
+async function getMonthLabelResolver() {
+  const rows = await prisma.meterReading.findMany({ select: { month: true } })
+  const exact = new Set(rows.map((r) => r.month))
+  const byTime = new Map(rows.map((r) => [parseMonthLabel(r.month)?.getTime(), r.month]))
+  return (label: string) => {
+    const time = parseMonthLabel(label)?.getTime()
+    return exact.has(label) || time === undefined ? label : byTime.get(time) ?? label
+  }
+}
+
+export async function getMeterReadings(): Promise<MeterReading[]> {
+  const rows = await prisma.meterReading.findMany({ orderBy: { createdAt: "asc" } })
+  // Chronological by month: past months may be submitted later (CSV import, external API).
+  const time = (r: PrismaMeterReading) => (parseMonthLabel(r.month) ?? r.createdAt).getTime()
+  return rows.sort((a, b) => time(a) - time(b)).map(toMeterReading)
 }
 
 export async function createMeterReading(data: MeterReading) {
+  const resolveMonth = await getMonthLabelResolver()
   await prisma.meterReading.upsert({
-    where: { month: data.month },
+    where: { month: resolveMonth(data.month) },
     update: {
       power: data.power, water: data.water, heating: data.heating,
       powerCost: data.powerCost, waterCost: data.waterCost, heatingCost: data.heatingCost,
@@ -449,10 +472,11 @@ export async function importMeterReadings(
     throw new Error("Invalid meter readings")
   }
 
-  await prisma.$transaction(
+  const resolveMonth = await getMonthLabelResolver()
+  const rows = await prisma.$transaction(
     readings.map((reading) =>
       prisma.meterReading.upsert({
-        where: { month: reading.month },
+        where: { month: resolveMonth(reading.month) },
         update: {
           ...(reading.power !== undefined && { power: reading.power }),
           ...(reading.water !== undefined && { water: reading.water }),
@@ -475,7 +499,7 @@ export async function importMeterReadings(
   )
   revalidatePath("/utilities")
   revalidatePath("/")
-  return { imported: readings.length }
+  return { imported: readings.length, readings: rows.map(toMeterReading) }
 }
 
 // ─── Wishlist Projects ──────────────────────────────────────────────────
@@ -789,6 +813,48 @@ export async function completeTutorial(moduleKey: string) {
     where: { id: "default" },
     data: { tutorialCompletedModules: updated },
   })
+}
+
+// ─── External API ───────────────────────────────────────────────────────
+
+export async function getApiTokens(): Promise<ApiToken[]> {
+  const rows = await prisma.apiToken.findMany({
+    orderBy: { createdAt: "desc" },
+    omit: { tokenHash: true },
+  })
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    prefix: r.prefix,
+    createdAt: dateToStr(r.createdAt),
+    lastUsedAt: r.lastUsedAt ? dateToStr(r.lastUsedAt) : undefined,
+  }))
+}
+
+export async function updateExternalApiEnabled(enabled: boolean) {
+  const externalApiEnabled = z.boolean().parse(enabled)
+  await prisma.appConfig.upsert({
+    where: { id: "default" },
+    create: { id: "default", externalApiEnabled },
+    update: { externalApiEnabled },
+  })
+  revalidatePath("/settings")
+}
+
+/** The plain token is only returned here; afterwards just its hash exists. */
+export async function createApiToken(name: string) {
+  const parsed = z.string().trim().min(1).max(100).safeParse(name)
+  if (!parsed.success) return { success: false as const, error: "Invalid token name" }
+
+  const { token, tokenHash, prefix } = generateApiToken()
+  await prisma.apiToken.create({ data: { name: parsed.data, tokenHash, prefix } })
+  revalidatePath("/settings")
+  return { success: true as const, data: { token } }
+}
+
+export async function deleteApiToken(id: string) {
+  await prisma.apiToken.deleteMany({ where: { id: z.string().parse(id) } })
+  revalidatePath("/settings")
 }
 
 // ─── Cars ───────────────────────────────────────────────────────────────

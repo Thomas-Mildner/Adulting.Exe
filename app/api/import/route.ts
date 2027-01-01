@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(request: Request) {
@@ -11,6 +12,10 @@ export async function POST(request: Request) {
 
     // Run everything in a transaction to ensure atomic restore
     await prisma.$transaction(async (tx) => {
+      // API access belongs to this instance: a backup must not switch it on.
+      const currentConfig = await tx.appConfig.findUnique({ where: { id: "default" } });
+      const externalApiEnabled = currentConfig?.externalApiEnabled ?? false;
+
       // 1. Delete all existing data in reverse dependency order
       await tx.illness.deleteMany();
       await tx.identityDocument.deleteMany();
@@ -45,7 +50,11 @@ export async function POST(request: Request) {
       await tx.notificationRead.deleteMany();
 
       // 2. Insert new data
-      if (data.appConfig && data.appConfig.length > 0) await tx.appConfig.createMany({ data: data.appConfig });
+      if (data.appConfig && data.appConfig.length > 0) {
+        await tx.appConfig.createMany({
+          data: data.appConfig.map((config: Prisma.AppConfigCreateManyInput) => ({ ...config, externalApiEnabled })),
+        });
+      }
       if (data.appliances && data.appliances.length > 0) await tx.appliance.createMany({ data: data.appliances });
       if (data.documents && data.documents.length > 0) await tx.document.createMany({ data: data.documents });
       if (data.maintenanceTasks && data.maintenanceTasks.length > 0) await tx.maintenanceTask.createMany({ data: data.maintenanceTasks });
