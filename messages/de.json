@@ -892,6 +892,9 @@
       "category": "Kategorie",
       "monthlyCost": "Monatliche Kosten",
       "nextBilling": "Nächste Abrechnung",
+      "billingIn": "{days, plural, one {in # Tag} other {in # Tagen}}",
+      "billingToday": "heute",
+      "billingAgo": "{days, plural, one {vor # Tag} other {vor # Tagen}}",
       "status": "Status",
       "actions": "Aktionen"
     },

@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { generateApiToken } from "@/lib/external-api"
-import { parseGermanMonth } from "@/lib/months"
+import { parseMonthLabel } from "@/lib/months"
 import type {
   Appliance,
   ServiceProvider,
@@ -423,9 +423,9 @@ function toMeterReading(r: PrismaMeterReading): MeterReading {
 async function getMonthLabelResolver() {
   const rows = await prisma.meterReading.findMany({ select: { month: true } })
   const exact = new Set(rows.map((r) => r.month))
-  const byTime = new Map(rows.map((r) => [parseGermanMonth(r.month)?.getTime(), r.month]))
+  const byTime = new Map(rows.map((r) => [parseMonthLabel(r.month)?.getTime(), r.month]))
   return (label: string) => {
-    const time = parseGermanMonth(label)?.getTime()
+    const time = parseMonthLabel(label)?.getTime()
     return exact.has(label) || time === undefined ? label : byTime.get(time) ?? label
   }
 }
@@ -433,7 +433,7 @@ async function getMonthLabelResolver() {
 export async function getMeterReadings(): Promise<MeterReading[]> {
   const rows = await prisma.meterReading.findMany({ orderBy: { createdAt: "asc" } })
   // Chronological by month: past months may be submitted later (CSV import, external API).
-  const time = (r: PrismaMeterReading) => (parseGermanMonth(r.month) ?? r.createdAt).getTime()
+  const time = (r: PrismaMeterReading) => (parseMonthLabel(r.month) ?? r.createdAt).getTime()
   return rows.sort((a, b) => time(a) - time(b)).map(toMeterReading)
 }
 

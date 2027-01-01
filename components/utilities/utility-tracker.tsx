@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/table";
 import { type MeterReading, formatCurrency } from "@/lib/data";
 import { createMeterReading } from "@/lib/actions";
-import { parseGermanMonth } from "@/lib/months";
+import { parseMonthLabel } from "@/lib/months";
 import { UtilityCsvImport } from "@/components/settings/utility-csv-import";
 import {
   Dialog,
@@ -442,7 +442,7 @@ export function UtilityTracker({
       meterHistory.map((r) => r.heating),
     );
 
-    const lastMonthParsed = parseGermanMonth(meterHistory[n - 1].month);
+    const lastMonthParsed = parseMonthLabel(meterHistory[n - 1].month);
     const lastActualMonth = meterHistory[n - 1].month;
 
     // Cost projection data

@@ -237,6 +237,11 @@ export function ContractsManager({ contracts: initialContracts }: { contracts: C
     );
   }, [filteredContracts]);
 
+  const formatBillingDistance = (days: number) => {
+    if (days > 0) return t("table.billingIn", { days });
+    return days < 0 ? t("table.billingAgo", { days: -days }) : t("table.billingToday");
+  };
+
   const renderActions = (contract: Contract) => (
     <>
       <Button
@@ -517,7 +522,7 @@ export function ContractsManager({ contracts: initialContracts }: { contracts: C
                         <p className="text-xs text-muted-foreground">{t("table.nextBilling")}</p>
                         {new Date(contract.nextBillingDate).toLocaleDateString()}{" "}
                         <span className="text-xs text-muted-foreground">
-                          ({daysUntilBilling > 0 ? `in ${daysUntilBilling}d` : `${Math.abs(daysUntilBilling)}d ago`})
+                          ({formatBillingDistance(daysUntilBilling)})
                         </span>
                       </div>
                       <div className="flex shrink-0 gap-1">{renderActions(contract)}</div>
@@ -570,7 +575,7 @@ export function ContractsManager({ contracts: initialContracts }: { contracts: C
                           <div>
                             {new Date(contract.nextBillingDate).toLocaleDateString()}
                             <div className="text-xs text-muted-foreground">
-                              {daysUntilBilling > 0 ? `in ${daysUntilBilling}d` : `${Math.abs(daysUntilBilling)}d ago`}
+                              {formatBillingDistance(daysUntilBilling)}
                             </div>
                           </div>
                         </TableCell>
