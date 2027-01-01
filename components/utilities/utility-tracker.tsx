@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/table";
 import { type MeterReading, formatCurrency } from "@/lib/data";
 import { createMeterReading } from "@/lib/actions";
+import { parseMonthLabel } from "@/lib/months";
 import { UtilityCsvImport } from "@/components/settings/utility-csv-import";
 import {
   Dialog,
@@ -115,24 +116,6 @@ const tooltipStyle = {
 };
 
 // ─── Projection Helpers ─────────────────────────────────────────────────
-
-const MONTHS_DE_SHORT = [
-  "Jan", "Feb", "Mär", "Apr", "Mai", "Jun",
-  "Jul", "Aug", "Sep", "Okt", "Nov", "Dez",
-];
-
-function parseGermanMonth(str: string): Date | null {
-  const cleaned = str.replace(/\./g, "").trim();
-  for (let i = 0; i < MONTHS_DE_SHORT.length; i++) {
-    if (cleaned.startsWith(MONTHS_DE_SHORT[i])) {
-      const yearMatch = cleaned.match(/\d{4}/);
-      if (yearMatch) {
-        return new Date(parseInt(yearMatch[0]), i, 1);
-      }
-    }
-  }
-  return null;
-}
 
 function formatMonthDE(date: Date): string {
   return date.toLocaleDateString("de-DE", { month: "short", year: "numeric" });
@@ -459,7 +442,7 @@ export function UtilityTracker({
       meterHistory.map((r) => r.heating),
     );
 
-    const lastMonthParsed = parseGermanMonth(meterHistory[n - 1].month);
+    const lastMonthParsed = parseMonthLabel(meterHistory[n - 1].month);
     const lastActualMonth = meterHistory[n - 1].month;
 
     // Cost projection data

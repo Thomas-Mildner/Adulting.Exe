@@ -143,8 +143,19 @@ model AppConfig {
   onboardingCompleted      Boolean  @default(false)
   disabledModules          String[] @default([]) // Module keys that are hidden from the sidebar
   tutorialCompletedModules String[] @default([]) // Module keys whose tutorial has been seen
+  externalApiEnabled       Boolean  @default(false) // Opt-in switch for /api/v1
 
   updatedAt DateTime @updatedAt
+}
+
+// Access tokens for the external API. Only the SHA-256 hash is stored.
+model ApiToken {
+  id         String    @id @default(cuid())
+  name       String
+  tokenHash  String    @unique
+  prefix     String    // First characters, so users can recognise a token
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
 }
 
 model Car {

@@ -41,6 +41,10 @@ import { Plus, Pencil, Trash2, AlertTriangle, FileText, TrendingDown, CreditCard
 const CATEGORIES = ["Utilities", "Entertainment", "Fitness", "Software", "Guilty Pleasure", "Other"] as const;
 const TRIAL_ALERT_THRESHOLD_DAYS = 2; // Must match notification threshold in lib/actions.ts
 
+function isTrialEndingSoon(contract: Contract) {
+  return contract.isTrial && !!contract.trialEndDate && getDaysRemaining(contract.trialEndDate) <= TRIAL_ALERT_THRESHOLD_DAYS;
+}
+
 function RegretMeter({ contract }: { contract: Contract }) {
   const t = useTranslations("Contracts");
   
@@ -233,6 +237,48 @@ export function ContractsManager({ contracts: initialContracts }: { contracts: C
     );
   }, [filteredContracts]);
 
+  const formatBillingDistance = (days: number) => {
+    if (days > 0) return t("table.billingIn", { days });
+    return days < 0 ? t("table.billingAgo", { days: -days }) : t("table.billingToday");
+  };
+
+  const renderActions = (contract: Contract) => (
+    <>
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={() => handleGenerateCancellation(contract)}
+        title={t("killSwitch")}
+        aria-label={t("killSwitch")}
+      >
+        <FileText className="h-4 w-4" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={() => {
+          setSelectedContract(contract);
+          loadContractForEdit(contract);
+          setEditOpen(true);
+        }}
+        aria-label={t("edit.title")}
+      >
+        <Pencil className="h-4 w-4" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={() => {
+          setSelectedContract(contract);
+          setDeleteOpen(true);
+        }}
+        aria-label={t("delete.title")}
+      >
+        <Trash2 className="h-4 w-4 text-destructive" />
+      </Button>
+    </>
+  );
+
   return (
     <div className="space-y-6">
       {/* Statistics Cards */}
@@ -277,9 +323,9 @@ export function ContractsManager({ contracts: initialContracts }: { contracts: C
       </div>
 
       {/* Filters and Add Button */}
-      <div className="flex items-center justify-between gap-4">
-        <Tabs value={categoryFilter} onValueChange={setCategoryFilter} className="w-full">
-          <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:grid-cols-7">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+        <Tabs value={categoryFilter} onValueChange={setCategoryFilter} className="min-w-0">
+          <TabsList className="h-auto flex-wrap justify-start">
             <TabsTrigger value="all">{t("allCategories")}</TabsTrigger>
             {CATEGORIES.map(cat => (
               <TabsTrigger key={cat} value={cat}>
@@ -291,7 +337,7 @@ export function ContractsManager({ contracts: initialContracts }: { contracts: C
 
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button onClick={resetForm}>
+            <Button onClick={resetForm} className="w-full sm:w-auto sm:self-start">
               <Plus className="mr-2 h-4 w-4" />
               {t("create.title")}
             </Button>
@@ -441,98 +487,116 @@ export function ContractsManager({ contracts: initialContracts }: { contracts: C
             <CardDescription>{t("tableSubtitle")}</CardDescription>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("table.provider")}</TableHead>
-                  <TableHead>{t("table.category")}</TableHead>
-                  <TableHead>{t("table.monthlyCost")}</TableHead>
-                  <TableHead>{t("table.nextBilling")}</TableHead>
-                  <TableHead>{t("table.status")}</TableHead>
-                  <TableHead className="text-right">{t("table.actions")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {sortedContracts.map((contract) => {
-                  const daysUntilBilling = getDaysRemaining(contract.nextBillingDate);
-                  const isTrialEndingSoon = contract.isTrial && contract.trialEndDate && getDaysRemaining(contract.trialEndDate) <= TRIAL_ALERT_THRESHOLD_DAYS;
+            {/* Below xl: one block per contract instead of a six-column table */}
+            <ul className="divide-y xl:hidden">
+              {sortedContracts.map((contract) => {
+                const daysUntilBilling = getDaysRemaining(contract.nextBillingDate);
+
+                return (
+                  <li key={contract.id} className="space-y-3 py-4 first:pt-0 last:pb-0">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="min-w-0">
+                        <p className="break-words font-medium">{contract.providerName}</p>
+                        {contract.accountId && (
+                          <p className="break-all text-xs text-muted-foreground">{contract.accountId}</p>
+                        )}
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p className="font-semibold">{formatCurrency(contract.monthlyCost)}</p>
+                        <p className="text-xs text-muted-foreground">{t("table.monthlyCost")}</p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Badge variant="outline">{t(`categories.${contract.category}`)}</Badge>
+                      {contract.isTrial ? (
+                        <Badge variant="secondary">{t("trial")}</Badge>
+                      ) : (
+                        <Badge>{t("active")}</Badge>
+                      )}
+                      {isTrialEndingSoon(contract) && (
+                        <Badge variant="destructive">🚨 {t("trialTrapAlert")}</Badge>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="text-sm">
+                        <p className="text-xs text-muted-foreground">{t("table.nextBilling")}</p>
+                        {new Date(contract.nextBillingDate).toLocaleDateString()}{" "}
+                        <span className="text-xs text-muted-foreground">
+                          ({formatBillingDistance(daysUntilBilling)})
+                        </span>
+                      </div>
+                      <div className="flex shrink-0 gap-1">{renderActions(contract)}</div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="hidden xl:block">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("table.provider")}</TableHead>
+                    <TableHead>{t("table.category")}</TableHead>
+                    <TableHead>{t("table.monthlyCost")}</TableHead>
+                    <TableHead>{t("table.nextBilling")}</TableHead>
+                    <TableHead>{t("table.status")}</TableHead>
+                    <TableHead className="text-right">{t("table.actions")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {sortedContracts.map((contract) => {
+                    const daysUntilBilling = getDaysRemaining(contract.nextBillingDate);
                   
-                  return (
-                    <TableRow key={contract.id} className="group">
-                      <TableCell className="font-medium">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            {contract.providerName}
-                            {isTrialEndingSoon && (
-                              <Badge variant="destructive" className="text-xs">
-                                🚨 {t("trialTrapAlert")}
-                              </Badge>
+                    return (
+                      <TableRow key={contract.id} className="group">
+                        <TableCell className="font-medium">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              {contract.providerName}
+                              {isTrialEndingSoon(contract) && (
+                                <Badge variant="destructive" className="text-xs">
+                                  🚨 {t("trialTrapAlert")}
+                                </Badge>
+                              )}
+                            </div>
+                            {contract.accountId && (
+                              <div className="text-xs text-muted-foreground">
+                                {contract.accountId}
+                              </div>
                             )}
                           </div>
-                          {contract.accountId && (
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline">{t(`categories.${contract.category}`)}</Badge>
+                        </TableCell>
+                        <TableCell>{formatCurrency(contract.monthlyCost)}</TableCell>
+                        <TableCell>
+                          <div>
+                            {new Date(contract.nextBillingDate).toLocaleDateString()}
                             <div className="text-xs text-muted-foreground">
-                              {contract.accountId}
+                              {formatBillingDistance(daysUntilBilling)}
                             </div>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{t(`categories.${contract.category}`)}</Badge>
-                      </TableCell>
-                      <TableCell>{formatCurrency(contract.monthlyCost)}</TableCell>
-                      <TableCell>
-                        <div>
-                          {new Date(contract.nextBillingDate).toLocaleDateString()}
-                          <div className="text-xs text-muted-foreground">
-                            {daysUntilBilling > 0 ? `in ${daysUntilBilling}d` : `${Math.abs(daysUntilBilling)}d ago`}
                           </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        {contract.isTrial ? (
-                          <Badge variant="secondary">{t("trial")}</Badge>
-                        ) : (
-                          <Badge>{t("active")}</Badge>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleGenerateCancellation(contract)}
-                            title={t("killSwitch")}
-                          >
-                            <FileText className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => {
-                              setSelectedContract(contract);
-                              loadContractForEdit(contract);
-                              setEditOpen(true);
-                            }}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => {
-                              setSelectedContract(contract);
-                              setDeleteOpen(true);
-                            }}
-                          >
-                            <Trash2 className="h-4 w-4 text-destructive" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
+                        </TableCell>
+                        <TableCell>
+                          {contract.isTrial ? (
+                            <Badge variant="secondary">{t("trial")}</Badge>
+                          ) : (
+                            <Badge>{t("active")}</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
+                            {renderActions(contract)}
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
           </CardContent>
         </Card>
       )}
@@ -677,7 +741,7 @@ export function ContractsManager({ contracts: initialContracts }: { contracts: C
 
       {/* Cancellation Letter Dialog */}
       <Dialog open={cancellationOpen} onOpenChange={setCancellationOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh]">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{t("cancellation.title")}</DialogTitle>
             <DialogDescription>{t("cancellation.description")}</DialogDescription>

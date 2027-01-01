@@ -236,6 +236,24 @@ All screenshots reflect the included sample seed data.
 
 ---
 
+## 🔌 External API (optional)
+
+Smart meters, Home Assistant or scripts can submit monthly electricity, water and heating values. The API is off by default: enable it under **Settings → System → External API** and generate a token there.
+
+```bash
+curl -X POST http://localhost:3000/api/v1/meter-readings \
+  -H "Authorization: Bearer <your-token>" \
+  -H "Content-Type: application/json" \
+  -d '{"month": "2026-01", "power": 245.5, "water": 9.8, "heating": 180}'
+```
+
+- Values are the **consumption of that month**, not the absolute meter counter. Sending a month again overwrites the submitted fields only.
+- The Swagger / OpenAPI description is served at `/api/v1/openapi.json` while the API is enabled.
+
+> ⚠️ Adulting.exe itself has no login. If the API must be reachable from the internet, expose **only** `/api/v1/` through your reverse proxy, never the whole app, and use HTTPS.
+
+---
+
 ## 🗺️ Roadmap
 
 ### 🚀 Upcoming Modules
@@ -246,7 +264,7 @@ All screenshots reflect the included sample seed data.
 * **🔄 Subscription Radar & Notice Watchdog:** Micro-subscription audit, burn-rate insights, contract renewal countdowns, and automated cancellation letter generation.
 
 ### 🛠️ Platform Enhancements
-- [ ] Smart Meter API integrations (automated electricity/water data ingestion)
+- [x] External API for meter values (automated electricity/water/heating data ingestion)
 - [ ] Push / Email notifications for maintenance tasks and expiring documents
 
 
