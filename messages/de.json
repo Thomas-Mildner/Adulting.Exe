@@ -1666,9 +1666,70 @@
   "Meals": {
     "title": "Essensplanung",
     "subtitle": "Plane deine Mahlzeiten für die ganze Woche.",
-    "description": "Entdecke 7-meals: Die App, mit der du deine Essenspläne erstellen, verwalten und mit deinem Haushalt teilen kannst. Melde dich an, um loszulegen.",
+    "badge": "Partner-App · 7-meals",
+    "headline": "Wochenplanung ohne tägliches Rätselraten",
+    "description": "Entdecke 7-meals: Erstelle deinen Essensplan für die ganze Woche, sammle Lieblingsgerichte und teile alles direkt mit deinem Haushalt.",
     "openApp": "7-meals öffnen",
-    "openAppSubtitle": "Öffnet in einem neuen Tab"
+    "openAppSubtitle": "Öffnet in einem neuen Tab",
+    "openOnMobile": "QR-Code",
+    "qrDialogTitle": "7-meals auf dem Handy öffnen",
+    "qrDialogDescription": "Scanne den QR-Code mit deiner Smartphone-Kamera, um 7-meals direkt unterwegs oder in der Küche zu öffnen.",
+    "copyLink": "Link kopieren",
+    "linkCopied": "Link in die Zwischenablage kopiert",
+    "linkCopyError": "Link konnte nicht kopiert werden",
+    "preview": {
+      "header": "Beispiel-Wochenplan",
+      "sharedBadge": "Haushalt",
+      "plannedCount": "7/7 geplant",
+      "today": "Heute",
+      "footerHint": "Vorschau · Eigene Woche in 7-meals planen",
+      "launch": "Starten",
+      "days": {
+        "mon": {
+          "short": "Mo",
+          "meal": "Pasta Pomodoro & Basilikum",
+          "duration": "20 Min."
+        },
+        "tue": {
+          "short": "Di",
+          "meal": "Ofengemüse mit Feta",
+          "duration": "35 Min."
+        },
+        "wed": {
+          "short": "Mi",
+          "meal": "Cremiges Thai-Gemüsecurry",
+          "duration": "25 Min."
+        },
+        "thu": {
+          "short": "Do",
+          "meal": "Elsässer Flammkuchen",
+          "duration": "20 Min."
+        },
+        "fri": {
+          "short": "Fr",
+          "meal": "Lachsfilet mit Zitronenreis",
+          "duration": "30 Min."
+        },
+        "sat": {
+          "short": "Sa",
+          "meal": "Hausgemachte Burger",
+          "duration": "35 Min."
+        },
+        "sun": {
+          "short": "So",
+          "meal": "Klassische Ofen-Lasagne",
+          "duration": "50 Min."
+        }
+      }
+    },
+    "features": {
+      "weeklyTitle": "7 Tage auf einen Blick",
+      "weeklyDesc": "Plane deine Mahlzeiten strukturiert für die ganze Woche und spare dir die tägliche Frage, was es zu essen gibt.",
+      "shareTitle": "Gemeinsam im Haushalt",
+      "shareDesc": "Teile deinen Essensplan mit Partner oder Familie – alle sehen sofort, was auf dem Tisch steht.",
+      "varietyTitle": "Mehr Abwechslung",
+      "varietyDesc": "Kombiniere bewährte Lieblingsgerichte mit neuen Ideen für einen abwechslungsreichen Speiseplan."
+    }
   },
   "ReleaseNotes": {
     "title": "Release Notes",
