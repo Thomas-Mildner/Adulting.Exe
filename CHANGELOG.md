@@ -1,3 +1,10 @@
+# [1.12.0-rc.3](https://github.com/Thomas-Mildner/Adulting.Exe/compare/v1.12.0-rc.2...v1.12.0-rc.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* **ci:** replace iframe meal preview with native showcase component ([5d71fe2](https://github.com/Thomas-Mildner/Adulting.Exe/commit/5d71fe2a2880c9501198028c1ae27b304e5406d7))
+
 # [1.12.0-rc.2](https://github.com/Thomas-Mildner/Adulting.Exe/compare/v1.12.0-rc.1...v1.12.0-rc.2) (2026-12-17)
 
 
