@@ -1658,9 +1658,70 @@
   "Meals": {
     "title": "Meal Planning",
     "subtitle": "Plan your meals for the whole week.",
-    "description": "Discover 7-meals: The app that lets you create, manage, and share your meal plans with your household. Log in to get started.",
+    "badge": "Companion App · 7-meals",
+    "headline": "Weekly meal planning without the daily guesswork",
+    "description": "Discover 7-meals: Build your weekly meal plan, collect family favorites, and share everything directly with your household.",
     "openApp": "Open 7-meals",
-    "openAppSubtitle": "Opens in a new tab"
+    "openAppSubtitle": "Opens in a new tab",
+    "openOnMobile": "QR Code",
+    "qrDialogTitle": "Open 7-meals on mobile",
+    "qrDialogDescription": "Scan the QR code with your smartphone camera to open 7-meals right in the kitchen or on the go.",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied to clipboard",
+    "linkCopyError": "Could not copy link",
+    "preview": {
+      "header": "Sample Weekly Plan",
+      "sharedBadge": "Household",
+      "plannedCount": "7/7 planned",
+      "today": "Today",
+      "footerHint": "Preview · Plan your own week in 7-meals",
+      "launch": "Launch",
+      "days": {
+        "mon": {
+          "short": "Mon",
+          "meal": "Pasta Pomodoro & Basil",
+          "duration": "20 min"
+        },
+        "tue": {
+          "short": "Tue",
+          "meal": "Roasted Veggies & Feta",
+          "duration": "35 min"
+        },
+        "wed": {
+          "short": "Wed",
+          "meal": "Creamy Thai Veggie Curry",
+          "duration": "25 min"
+        },
+        "thu": {
+          "short": "Thu",
+          "meal": "Crispy Tarte Flambée",
+          "duration": "20 min"
+        },
+        "fri": {
+          "short": "Fri",
+          "meal": "Salmon with Lemon Rice",
+          "duration": "30 min"
+        },
+        "sat": {
+          "short": "Sat",
+          "meal": "Homemade Smash Burgers",
+          "duration": "35 min"
+        },
+        "sun": {
+          "short": "Sun",
+          "meal": "Classic Baked Lasagna",
+          "duration": "50 min"
+        }
+      }
+    },
+    "features": {
+      "weeklyTitle": "7 days at a glance",
+      "weeklyDesc": "Plan your meals clearly for the entire week and skip the daily question of what to cook.",
+      "shareTitle": "Shared with your household",
+      "shareDesc": "Share your meal plan with your partner or family so everyone knows what's on the menu.",
+      "varietyTitle": "More variety every week",
+      "varietyDesc": "Mix trusted household favorites with fresh meal ideas for a varied weekly menu."
+    }
   },
   "ReleaseNotes": {
     "title": "Release Notes",
