@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import pkg from '@/package.json';
-import { GITHUB_REPO } from '@/lib/utils/version';
+import { GITHUB_REPO, getPrereleaseChannel, isVersionLessThan } from '@/lib/utils/version';
 import fs from 'fs';
 import path from 'path';
 
@@ -10,6 +10,7 @@ interface GitHubRelease {
   published_at: string;
   html_url: string;
   body?: string;
+  draft: boolean;
 }
 
 interface CachedVersionInfo {
@@ -35,6 +36,21 @@ function getFallbackChangelog(): { releaseNotes?: string } {
     // Ignore read errors
   }
   return {};
+}
+
+/**
+ * Newest release of the installed version's channel. Channels are never mixed:
+ * an RC can be published after the stable version it sorts below
+ * (v1.12.0-rc.3 is newer than v1.12.0), so stable is no valid update for RC users.
+ */
+function findLatestInChannel(releases: GitHubRelease[], channel: string): GitHubRelease | undefined {
+  return releases
+    .filter((release) => !release.draft && getPrereleaseChannel(release.tag_name) === channel)
+    .reduce<GitHubRelease | undefined>(
+      (latest, release) =>
+        !latest || isVersionLessThan(latest.tag_name, release.tag_name) ? release : latest,
+      undefined,
+    );
 }
 
 let cachedVersion: CachedVersionInfo | null = null;
@@ -66,9 +82,10 @@ export async function GET() {
       headers['Authorization'] = `Bearer ${githubToken}`;
     }
 
-    // Fetch latest release from GitHub
+    // GitHub's "latest" endpoint never returns pre-releases, so RC installations need the list
+    const channel = getPrereleaseChannel(process.env.NEXT_PUBLIC_APP_VERSION || pkg.version);
     const response = await fetch(
-      `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`,
+      `https://api.github.com/repos/${GITHUB_REPO}/releases${channel ? '?per_page=100' : '/latest'}`,
       {
         headers,
         // Don't cache in Next.js, we'll handle our own caching
@@ -89,7 +106,11 @@ export async function GET() {
       });
     }
 
-    const release: GitHubRelease = await response.json();
+    const data = await response.json();
+    const release: GitHubRelease | undefined = channel ? findLatestInChannel(data, channel) : data;
+    if (!release) {
+      throw new Error(`No release found for channel "${channel}"`);
+    }
     // Remove 'v' prefix if present
     const version = release.tag_name.startsWith('v') 
       ? release.tag_name.substring(1) 

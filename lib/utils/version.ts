@@ -11,14 +11,19 @@ export const GITHUB_REPO = `${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}`;
 export const FALLBACK_VERSION = '1.0.0';
 
 /**
+ * Release channel of a version: "rc" for "1.10.0-rc.1", null for stable versions.
+ */
+export function getPrereleaseChannel(version: string): string | null {
+  return version.match(/^v?\d+\.\d+\.\d+-([a-z]+)/i)?.[1].toLowerCase() ?? null;
+}
+
+/**
  * Compare two semantic versions
  * @param v1 - First version string (e.g., "1.2.3")
  * @param v2 - Second version string (e.g., "1.3.0")
  * @returns true if v1 < v2, false otherwise
  * 
- * Note: This is a simple comparison that works for standard semantic versions (X.Y.Z).
- * It does not handle pre-release versions (e.g., "1.0.0-beta") or build metadata.
- * For more complex version comparison needs, consider using the 'semver' library.
+ * Note: Pre-releases are supported ("1.10.0-rc.2" < "1.10.0-rc.10" < "1.10.0"), build metadata is not.
  */
 export function isVersionLessThan(v1: string, v2: string): boolean {
   const parseSemver = (v: string) => {

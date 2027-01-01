@@ -14,11 +14,10 @@ import {
 } from "@/components/ui/card";
 import { importMeterReadings } from "@/lib/actions";
 import type { MeterReading } from "@/lib/data";
+import { MONTHS_DE_SHORT } from "@/lib/months";
 
 type MeterReadingImport = Partial<MeterReading> & Pick<MeterReading, "month">;
 type ImportField = Exclude<keyof MeterReadingImport, "month">;
-
-const MONTHS_DE_SHORT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
 
 function parseCsv(text: string): string[][] {
   const firstLine = text.split(/\r?\n/, 1)[0] ?? "";

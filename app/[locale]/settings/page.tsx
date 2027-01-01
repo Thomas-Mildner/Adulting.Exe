@@ -11,7 +11,8 @@ import { WasteTypeSettings } from "@/components/settings/waste-type-settings"
 import { HouseholdMembersSettings } from "@/components/settings/household-members-settings"
 import { ModuleSettings } from "@/components/settings/module-settings"
 import { UtilityCsvImport } from "@/components/settings/utility-csv-import"
-import { getAppConfig, getWasteTypes, getPersons } from "@/lib/actions"
+import { ExternalApiSettings } from "@/components/settings/external-api-settings"
+import { getApiTokens, getAppConfig, getWasteTypes, getPersons } from "@/lib/actions"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Bell, FileUp, Home, Layers, Shield } from "lucide-react"
 import { getTranslations } from "next-intl/server"
@@ -19,10 +20,11 @@ import { getTranslations } from "next-intl/server"
 export const dynamic = "force-dynamic"
 
 export default async function SettingsPage() {
-  const [appConfig, wasteTypes, persons, t] = await Promise.all([
+  const [appConfig, wasteTypes, persons, apiTokens, t] = await Promise.all([
     getAppConfig(),
     getWasteTypes(),
     getPersons(),
+    getApiTokens(),
     getTranslations("Settings")
   ])
 
@@ -32,7 +34,7 @@ export default async function SettingsPage() {
       subtitle={t("subtitle")}
     >
       <Tabs defaultValue="general" className="space-y-6">
-        <TabsList>
+        <TabsList className="h-auto flex-wrap justify-start">
           <TabsTrigger value="general" className="gap-2">
             <Bell className="h-4 w-4" />
             {t("general")}
@@ -84,6 +86,7 @@ export default async function SettingsPage() {
         </TabsContent>
 
         <TabsContent value="system" className="space-y-6 max-w-2xl animate-in fade-in-50 duration-500">
+          <ExternalApiSettings enabled={appConfig.externalApiEnabled} tokens={apiTokens} />
           <DataSettings />
           <AboutSettings />
         </TabsContent>

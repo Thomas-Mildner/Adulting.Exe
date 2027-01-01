@@ -81,6 +81,14 @@ export type MeterReading = {
   heatingCost: number
 }
 
+export type ApiToken = {
+  id: string
+  name: string
+  prefix: string
+  createdAt: string
+  lastUsedAt?: string
+}
+
 export type WishlistProject = {
   id: string
   title: string
